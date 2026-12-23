@@ -1632,20 +1632,25 @@
             saveLocalStorageData();
             applyFilters();
         }
-        async function syncToFirestore() {
-            if (isSyncingFromCloud || !window.db || !window.dbConsts) return;
-            try {
-                const { doc, setDoc } = window.dbConsts;
-                await setDoc(doc(window.db, "auditoria_interna", "estado_actual"), {
-                    masterData,
-                    executiveList: EXECUTIVE_LIST,
-                    companyOptions: getCompanyOptions(),
-                    updatedAt: new Date().toISOString()
-                });
-            } catch (err) {
-                console.error("Error sincronizando con Firestore:", err);
-            }
-        }
+                   async function syncToFirestore() {
+    if (isSyncingFromCloud) return;
+    if (!window.db || !window.dbConsts) {
+        alert("No hay conexión con Firebase. Recarga la página antes de guardar.");
+        return;
+    }
+    try {
+        const { doc, setDoc } = window.dbConsts;
+        await setDoc(doc(window.db, "auditoria_interna", "estado_actual"), {
+            masterData,
+            executiveList: EXECUTIVE_LIST,
+            companyOptions: getCompanyOptions(),
+            updatedAt: new Date().toISOString()
+        });
+    } catch (err) {
+        console.error("Error sincronizando con Firestore:", err);
+        alert("Error al guardar en Firebase: " + err.message);
+    }
+}
         function saveLocalStorageData() {
             try { localStorage.setItem("audit_master_data", JSON.stringify(masterData)); } catch (e) {}
             syncToFirestore();
