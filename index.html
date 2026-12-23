@@ -3905,5 +3905,47 @@
             window.getSelection().removeAllRanges();
         }
     </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+  const firebaseConfig = {
+  apiKey: "AIzaSyCZ9ruRWZAyRk20UQSl8N604xpbwMuL5I0",
+  authDomain: "auditoria-interna-96883.firebaseapp.com",
+  projectId: "auditoria-interna-96883",
+  storageBucket: "auditoria-interna-96883.firebasestorage.app",
+  messagingSenderId: "12197880625",
+  appId: "1:12197880625:web:75dc00b1e230f3ccd04610"
+};
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  window.db = db;
+  window.dbConsts = { doc, getDoc, setDoc, onSnapshot };
+
+  window.aplicarDatosDesdeNube = (data) => {
+    if (!data) return;
+    isSyncingFromCloud = true;
+    if (Array.isArray(data.masterData)) {
+      masterData = data.masterData;
+      localStorage.setItem("audit_master_data", JSON.stringify(masterData));
+    }
+    if (Array.isArray(data.executiveList)) {
+      EXECUTIVE_LIST = data.executiveList;
+      localStorage.setItem("custom_executives_list", JSON.stringify(EXECUTIVE_LIST));
+    }
+    if (Array.isArray(data.companyOptions)) {
+      saveCompanyOptions(data.companyOptions);
+    }
+    renderExecutiveCheckboxes();
+    updateFilterCompanySelect();
+    applyFilters();
+    isSyncingFromCloud = false;
+  };
+
+  const ref = doc(db, "auditoria_interna", "estado_actual");
+  const snap = await getDoc(ref);
+  if (snap.exists()) window.aplicarDatosDesdeNube(snap.data());
+  onSnapshot(ref, (s) => { if (s.exists()) window.aplicarDatosDesdeNube(s.data()); });
+</script>
 </body></html>
