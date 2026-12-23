@@ -1081,44 +1081,68 @@
 
 <script>
 // =========================================================================
-// CONFIGURACIÓN FIREBASE REALTIME DATABASE PARA FIRMA EN TIEMPO REAL
+// CONFIGURACIÓN CLOUD FIRESTORE PARA FIRMA EN TIEMPO REAL (reforzamientos-qr)
 // =========================================================================
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDtIdbK19B7JEu5NSbL7oEz0jyDTjo4HA4",
-  databaseURL: "https://auditoria-firmas-qr-default-rtdb.firebaseio.com"
+  apiKey: "AIzaSyBvnqe0B1dL7muDnhuTWYgLZc2py8dTYjc",
+  authDomain: "reforzamientos-qr.firebaseapp.com",
+  projectId: "reforzamientos-qr",
+  storageBucket: "reforzamientos-qr.firebasestorage.app",
+  messagingSenderId: "445088282804",
+  appId: "1:445088282804:web:142b60a21f95eb8132bfe1",
+  measurementId: "G-22E54REWPD"
 };
 
 function isFirebaseReady() {
   return Boolean(
     FIREBASE_CONFIG &&
-    FIREBASE_CONFIG.databaseURL &&
-    !FIREBASE_CONFIG.databaseURL.includes("TU_PROYECTO")
+    FIREBASE_CONFIG.projectId &&
+    !FIREBASE_CONFIG.projectId.includes("TU_PROYECTO")
   );
 }
 
-function getFirebaseBaseUrl() {
-  return FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
+function getFirestoreDocUrl(sessionId) {
+  const safeId = encodeURIComponent(sessionId);
+  return `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/firmas_reforzamientos_qr/${safeId}`;
 }
 
 async function fbWriteSignature(sessionId, payload) {
   if (!isFirebaseReady()) return false;
-  const safeId = encodeURIComponent(sessionId);
-  const url = `${getFirebaseBaseUrl()}/firmas_reforzamientos/${safeId}.json`;
+  const url = getFirestoreDocUrl(sessionId);
+  const body = {
+    fields: {
+      execIdx: { integerValue: String(payload.execIdx ?? 0) },
+      ejecutivo: { stringValue: String(payload.ejecutivo || '') },
+      sesion: { stringValue: String(payload.sesion || '') },
+      firmaDataUrl: { stringValue: String(payload.firmaDataUrl || '') },
+      fecha: { stringValue: String(payload.fecha || '') },
+      updatedAt: { integerValue: String(payload.updatedAt || Date.now()) }
+    }
+  };
   const res = await fetch(url, {
-    method: "PUT",
+    method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(body)
   });
   return res.ok;
 }
 
 async function fbReadSignature(sessionId) {
   if (!isFirebaseReady()) return null;
-  const safeId = encodeURIComponent(sessionId);
-  const url = `${getFirebaseBaseUrl()}/firmas_reforzamientos/${safeId}.json`;
+  const url = getFirestoreDocUrl(sessionId);
   const res = await fetch(url);
   if (!res.ok) return null;
-  return res.json();
+  const data = await res.json();
+  if (!data || !data.fields) return null;
+  const f = data.fields;
+  return {
+    execIdx: f.execIdx ? Number(f.execIdx.integerValue) : 0,
+    ejecutivo: f.ejecutivo ? f.ejecutivo.stringValue : '',
+    sesion: f.sesion ? f.sesion.stringValue : '',
+    firmaDataUrl: f.firmaDataUrl ? f.firmaDataUrl.stringValue : '',
+    fecha: f.fecha ? f.fecha.stringValue : '',
+    updatedAt: f.updatedAt ? Number(f.updatedAt.integerValue) : 0
+  };
 }
 
 const DEFAULT_DATA = [{"nombre":"Genesis Alfaro","cargo":"Ejecutivo de Inspecciones Digitales","muestra":76,"inspecciones":[{"id":"2486932","patente":"KVCC14","compania":"Falabella Zurich","fecha":"24/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2478440","patente":"VYDX72","compania":"Falabella HDI","fecha":"22/09/2026","nota":87,"criterio":"Datos técnicos del vehículo","detalle":"Marca: MARCA DEL AUTO GREAT WALL | Modelo: HAVAL JOLION MAX | Versión: MAX","criterioAplicable":"Datos técnicos del vehículo","tieneError":true,"revisado":false},{"id":"2478226","patente":"SKCV58","compania":"HDI BCI","fecha":"23/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2478215","patente":"TLYL34","compania":"Falabella Sura","fecha":"22/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2477575","patente":"SJJP95","compania":"Falabella Consorcio","fecha":"22/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2476817","patente":"SCYG70","compania":"HDI Ecommers2","fecha":"22/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2476370","patente":"RCKB65","compania":"Falabella HDI","fecha":"17/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2476181","patente":"RLFW25","compania":"Falabella Cardif","fecha":"17/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque delantero / Rayon / leve | 2. Parachoque trasero / Rayon / leve | 3. Puerta trasera derecha / Rayon / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2476088","patente":"WCRX53","compania":"BCI - Seguros Generales S.A.","fecha":"17/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2476063","patente":"LCLK83","compania":"Falabella Reale","fecha":"17/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Tapabarro trasero izquierdo / Hendidura / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2475730","patente":"TRKW85","compania":"Falabella Sura","fecha":"16/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2475508","patente":"TSZT39","compania":"Falabella Sura","fecha":"17/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2475407","patente":"VYCV53","compania":"Falabella Consorcio","fecha":"16/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Tapabarro trasero izquierdo / Hendidura / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2474747","patente":"VZGV66","compania":"Falabella Zenit","fecha":"15/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2474585","patente":"HCZY23","compania":"Falabella Fid","fecha":"15/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2474269","patente":"SHZD79","compania":"HDI BCI","fecha":"15/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque delantero / Rayon / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2473985","patente":"WCGD68","compania":"Falabella Cardif","fecha":"16/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2473850","patente":"SDDC48","compania":"HDI Ecommers2","fecha":"15/09/2026","nota":65,"criterio":"Consignación de daños","detalle":"1. Optico delantero derecho / Rotura / excuido","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2473550","patente":"VLCJ48","compania":"Falabella Fid","fecha":"14/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque delantero / Rayon / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2473269","patente":"LGZB84","compania":"Falabella Consorcio","fecha":"15/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Moldura parachoque delantero / Falta / excluido | 2. Parachoque delantero / Rayon / leve | vidrio puerta delantera izquierda abajo","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2473065","patente":"SRSC69","compania":"HDI SAC","fecha":"15/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque delantero / Rayon / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2472872","patente":"RDYS68","compania":"Falabella Zurich","fecha":"22/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Puerta delantera izquierda / Abolladura / leve | 2. Parachoque trasero / Rayadura / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2472838","patente":"SLPL17","compania":"HDI Ecommers","fecha":"15/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2471310","patente":"LCZH17","compania":"HDI Corredores","fecha":"14/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Puerta trasera izquierda / Hendidura / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2471251","patente":"RZBZ65","compania":"HDI BCI","fecha":"15/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2471011","patente":"RGCT18","compania":"Falabella Zenit","fecha":"11/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Tapabarro trasero derecho / Rayon / leve | 2. Parachoque trasero / Rayon / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2470983","patente":"KGPZ62","compania":"BCI - Seguros Generales S.A.","fecha":"10/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque trasero / Rayon / leve | vidrio puerta delantera izquierda abajo","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2470973","patente":"VKFZ99","compania":"Falabella Zurich","fecha":"11/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2470959","patente":"SYBH35","compania":"Falabella Zurich","fecha":"15/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2470856","patente":"THWG91","compania":"Falabella HDI","fecha":"10/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2470728","patente":"RLTR30","compania":"Falabella Reale","fecha":"14/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2470459","patente":"THVW36","compania":"Falabella Zenit","fecha":"10/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2469572","patente":"VDWX76","compania":"HDI Dealers","fecha":"11/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2462044","patente":"JCGB24","compania":"BCI - Seguros Generales S.A.","fecha":"11/09/2026","nota":87,"criterio":"Consignación de daños","detalle":"1. Puerta delantera izquierda / Hendidura / leve | 2. Puerta trasera izquierda / Rayon / leve | Km: año del vehículo mal ingresado (km correcto es 137271)","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2490332","patente":"WBTL53","compania":"HDI Ecommers","fecha":"29/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2489344","patente":"KDWL10","compania":"Falabella Fid","fecha":"26/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2489135","patente":"LSHX33","compania":"Falabella Consorcio","fecha":"26/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2489112","patente":"SVPJ11","compania":"HDI Dealers","fecha":"25/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2488710","patente":"RPDD90","compania":"Falabella Reale","fecha":"25/09/2026","nota":100,"criterio":"Calidad fotográfica y protocolo","detalle":"Patente delantera no esta apernada","criterioAplicable":"Calidad fotográfica y protocolo","tieneError":true,"revisado":false},{"id":"2488535","patente":"VJFV18","compania":"Falabella Cardif","fecha":"26/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2488034","patente":"RVYH92","compania":"Falabella HDI","fecha":"25/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque trasero / Rayon / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2487807","patente":"RCDZ11","compania":"HDI Ecommers","fecha":"28/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque delantero / Rotura / excluido","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2487617","patente":"JXGS12","compania":"Falabella Sura","fecha":"24/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque trasero / Hendidura / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2487509","patente":"LJPY64","compania":"Falabella Reale","fecha":"24/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Tapabarro delantero derecho / Rayon / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2478233","patente":"TDSZ78","compania":"Falabella HDI","fecha":"26/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Parachoque delantero / Rayon / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2475494","patente":"RPJB95","compania":"Falabella Sura","fecha":"26/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"1. Costado izquierdo Pick-Up / Hendidura / leve | 2. Costado derecho Pick-Up / Hendidura / leve | 3. Tapabarro delantero derecho / Hendidura / leve","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2470237","patente":"RLVF92","compania":"HDI Corredores","fecha":"10/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2470178","patente":"PKFB71","compania":"Falabella Fid","fecha":"10/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2468642","patente":"WCHF60","compania":"Falabella Cardif","fecha":"08/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2468517","patente":"TVTR97","compania":"Aspor","fecha":"08/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2467700","patente":"RJLF99","compania":"Falabella HDI","fecha":"07/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2467037","patente":"WCHY28","compania":"HDI Banco Estado","fecha":"07/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2466717","patente":"SWTD25","compania":"Falabella Zurich","fecha":"06/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2466571","patente":"TKDK17","compania":"HDI Ecommers2","fecha":"06/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2466435","patente":"TVHV88","compania":"Falabella Consorcio","fecha":"06/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2465626","patente":"TSJV40","compania":"Falabella Cardif","fecha":"04/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2465573","patente":"RGFC30","compania":"Falabella Consorcio","fecha":"06/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2465521","patente":"LFLD63","compania":"Falabella Reale","fecha":"04/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"Descuento según la gravedad de la omisión.","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false},{"id":"2465068","patente":"TSSY55","compania":"BCI - Seguros Generales S.A.","fecha":"04/09/2026","nota":100,"criterio":"Calidad fotográfica y protocolo","detalle":"fotos borrosas y oscuras","criterioAplicable":"Calidad fotográfica y protocolo","tieneError":true,"revisado":false},{"id":"2465036","patente":"TRJK27","compania":"BCI - Seguros Generales S.A.","fecha":"06/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2465004","patente":"RZBF67","compania":"Falabella Fid","fecha":"04/09/2026","nota":95,"criterio":"Kilometraje y antigüedad","detalle":"Km: 225000","criterioAplicable":"Kilometraje y antigüedad","tieneError":true,"revisado":false},{"id":"2463964","patente":"RHTC35","compania":"HDI SAC","fecha":"08/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463922","patente":"FHZX75","compania":"Falabella Reale","fecha":"05/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463896","patente":"RZGX50","compania":"Falabella Sura","fecha":"04/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463633","patente":"SSLS73","compania":"Falabella Fid","fecha":"02/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463567","patente":"SFGH51","compania":"HDI SAC","fecha":"07/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463566","patente":"WBLW12","compania":"BCI - Seguros Generales S.A.","fecha":"03/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463482","patente":"SSSG64","compania":"HDI Banco Estado","fecha":"03/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463139","patente":"RFWD92","compania":"HDI Dealers","fecha":"03/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463133","patente":"SWRC56","compania":"HDI Corredores","fecha":"02/09/2026","nota":100,"criterio":"Calidad fotográfica y protocolo","detalle":"documento a nombre de banco","criterioAplicable":"Calidad fotográfica y protocolo","tieneError":true,"revisado":false},{"id":"2463060","patente":"RKFD58","compania":"HDI Banco Estado","fecha":"06/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2463044","patente":"TYRX62","compania":"Falabella Zenit","fecha":"03/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2462809","patente":"VHCP89","compania":"Falabella Zenit","fecha":"04/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2462407","patente":"RJCK66","compania":"HDI Ripley","fecha":"02/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2461710","patente":"VRDZ80","compania":"HDI Ripley","fecha":"01/09/2026","nota":100,"criterio":"Sin observaciones","detalle":"SIN OBSERVACIONES","criterioAplicable":"SIN OBSERVACIONES","tieneError":false,"revisado":false},{"id":"2458672","patente":"RJFB62","compania":"Falabella Zurich","fecha":"03/09/2026","nota":92,"criterio":"Consignación de daños","detalle":"Descuento según la gravedad de la omisión.","criterioAplicable":"Consignación de daños","tieneError":true,"revisado":false}],"sesion":{"fecha":"2026-12-16","modalidad":"Virtual / Teams","criteriosReforzados":"","dudasValidacion":"","resultadoValidacion":"Aprobado - Criterio comprendido","compromisos":"1. Aplicar revisión exhaustiva foto por foto con zoom antes de aprobar.\n2. Validar coincidencia exacta de daños, documentos, kilometraje y versión.\n3. Reducir la tasa de omisión bajo el 10% en la próxima muestra de auditoría.","metaError":"10","fechaSeguimiento":"","firmaDataUrl":""},"seleccionadoCapacitar":false},{"nombre":"Lorannys Hernandez","cargo":"Ejecutivo de Inspecciones Digitales","muestra":69,"inspecciones":[],"sesion":{"fecha":"2026-12-16","modalidad":"Virtual / Teams","criteriosReforzados":"","dudasValidacion":"","resultadoValidacion":"Aprobado - Criterio comprendido","compromisos":"","metaError":"10","fechaSeguimiento":"","firmaDataUrl":""},"seleccionadoCapacitar":false},
@@ -1163,7 +1187,7 @@ let mobileFirmaExecName = '';
 function getOrCreateSessionForExec(execIdx) {
   const execName = (appData[execIdx] && appData[execIdx].nombre) ? appData[execIdx].nombre : `exec-${execIdx}`;
   const slug = execName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'ejecutivo';
-  const storageKey = `rac_qr_session_${execIdx}_${slug}`;
+  const storageKey = `rac_qr2_session_${execIdx}_${slug}`;
   let sid = sessionStorage.getItem(storageKey);
   if (!sid) {
     sid = `${slug}_${execIdx}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -1293,7 +1317,7 @@ function startRealtimeSignatureListener(execIdx, sessionId) {
     showToast(`✅ Firma recibida desde el celular para ${appData[execIdx].nombre}`);
   };
 
-  const localKey = `rac_remote_sig_${sessionId}`;
+  const localKey = `rac_qr2_remote_sig_${sessionId}`;
   const checkLocal = () => {
     try {
       const raw = localStorage.getItem(localKey);
@@ -1302,30 +1326,14 @@ function startRealtimeSignatureListener(execIdx, sessionId) {
   };
   checkLocal();
 
-  if (isFirebaseReady()) {
-    const safeId = encodeURIComponent(sessionId);
-    const streamUrl = `${getFirebaseBaseUrl()}/firmas_reforzamientos/${safeId}.json`;
-
-    if (typeof EventSource !== 'undefined') {
-      try {
-        const es = new EventSource(streamUrl);
-        window.__fbSigEventSource = es;
-        es.addEventListener('put', (ev) => {
-          try {
-            const parsed = JSON.parse(ev.data);
-            if (parsed && parsed.data) processPayload(parsed.data);
-          } catch (err) {}
-        });
-      } catch (err) {}
-    }
-
+ if (isFirebaseReady()) {
     fbPollInterval = setInterval(async () => {
       checkLocal();
       try {
         const remote = await fbReadSignature(sessionId);
         if (remote) processPayload(remote);
       } catch (err) {}
-    }, 1500);
+    }, 1800);
   } else {
     fbPollInterval = setInterval(checkLocal, 1200);
   }
@@ -1537,8 +1545,8 @@ function applyCustomBgColor(hex) {
     document.body.classList.add('dark');
   }
   document.body.style.setProperty('--bg', hex);
-  localStorage.setItem('rac_theme', 'custom');
-  localStorage.setItem('rac_custom_bg', hex);
+  localStorage.setItem('rac_qr2_theme', 'custom');
+  localStorage.setItem('rac_qr2_custom_bg', hex);
   updateActiveBgSwatch('custom');
 }
 
@@ -1564,7 +1572,7 @@ function normalizeExecutive(ex) {
 
 function saveState() {
   try {
-    localStorage.setItem('rac_auditoria_1er_ciclo_v1', JSON.stringify(appData));
+    localStorage.setItem('rac_qr_auditoria_1er_ciclo_v1', JSON.stringify(appData));
   } catch (e) {
     console.warn('No se pudo guardar en localStorage:', e);
   }
