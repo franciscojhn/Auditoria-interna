@@ -312,11 +312,11 @@
             <h3 style="margin-top:0;">Acceso Auditoría Interna</h3>
             <div class="form-group">
                 <label>RUT</label>
-                <input id="loginRut" value="12345678-9" required>
+                <input id="loginRut" value="12345678-9" required="">
             </div>
             <div class="form-group">
                 <label>Contraseña</label>
-                <input id="loginPassword" type="password" value="1234" required>
+                <input id="loginPassword" type="password" value="1234" required="">
             </div>
             <p id="loginErrorMsg" class="hidden" style="color:#be123c; font-size:12px;">Credenciales inválidas.</p>
             <button type="submit" class="btn-primary" style="margin-bottom:8px;">Ingresar</button>
@@ -325,17 +325,17 @@
     </div>
 
     <!-- APP -->
-    <div id="appContent">
+    <div id="appContent" class="">
         <header class="app-header">
             <strong>RAC Inspecciones · Auditoría Interna</strong>
             <div class="header-actions">
                 <button type="button" class="hdr-btn hdr-btn-refresh" onclick="refreshData()">Actualizar</button>
                 <button type="button" class="hdr-btn hdr-btn-criteria" onclick="openCriteriaModal()">Criterios</button>
                 <button type="button" class="hdr-btn hdr-btn-report" onclick="openEmailReportModal()">Reporte</button>
-                <button type="button" class="hdr-btn hdr-btn-folder" data-admin-only="true" onclick="saveInSpecificFolder(true)">Guardar en carpeta</button>
-                <button type="button" class="hdr-btn hdr-btn-save" data-admin-only="true" onclick="saveToAuditoriaInternaFolder()">Guardar</button>
+                <button type="button" class="hdr-btn hdr-btn-folder" data-admin-only="true" onclick="saveInSpecificFolder(true)" style="">Guardar en carpeta</button>
+                <button type="button" class="hdr-btn hdr-btn-save" data-admin-only="true" onclick="saveToAuditoriaInternaFolder()" style="">Guardar</button>
                 <button type="button" class="hdr-btn hdr-btn-html" onclick="downloadCodeHTML()">Descargar HTML</button>
-                <button type="button" class="hdr-btn hdr-btn-pass" data-admin-only="true" onclick="openChangePasswordModal()">Clave</button>
+                <button type="button" class="hdr-btn hdr-btn-pass" data-admin-only="true" onclick="openChangePasswordModal()" style="">Clave</button>
                 <button type="button" class="hdr-btn hdr-btn-logout" onclick="handleLogout()">Salir</button>
             </div>
         </header>
@@ -344,30 +344,28 @@
             <aside class="left-column">
                 <div class="panel-card" style="flex:1 1 auto; display:flex; flex-direction:column;">
                     <div style="font-weight:700; font-size:11px; text-align:center; margin-bottom:6px;">IMPORTAR ARCHIVOS EXCEL</div>
-                    <input type="file" id="excelFileInput" multiple accept=".xlsx,.xls,.csv" onchange="handleFilesUpload(event)" style="margin-bottom:6px;">
+                    <input type="file" id="excelFileInput" multiple="" accept=".xlsx,.xls,.csv" onchange="handleFilesUpload(event)" style="margin-bottom:6px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                         <span id="loadedFilesCount" style="font-size:10px; color:#475569;">0 registros cargados</span>
-                        <button type="button" class="btn-danger" data-admin-only="true" onclick="confirmClearData()">Borrar Todo</button>
+                        <button type="button" class="btn-danger" data-admin-only="true" onclick="confirmClearData()" style="">Borrar Todo</button>
                     </div>
 
                     <div style="font-weight:700; font-size:10px; margin-bottom:4px;">O INGRESAR DATOS MANUALMENTE</div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">
                         <input id="manualInspId" placeholder="N° Inspección">
                         <input id="manualPpu" placeholder="Patente (PPU)">
-                        <select id="manualExec"><option value="">Seleccionar ejecutivo...</option></select>
+                        <select id="manualExec"><option value="">Seleccionar ejecutivo...</option><option value="Belén Astudillo Saavedra">Belén Astudillo Saavedra</option><option value="Belen Astudillo">Belen Astudillo</option><option value="Bryan Elcorrobarrutia">Bryan Elcorrobarrutia</option><option value="Deborah Uribe">Deborah Uribe</option><option value="Jorge Benavides">Jorge Benavides</option><option value="Isaias Lobos">Isaias Lobos</option><option value="Genesis Alfaro">Genesis Alfaro</option><option value="Jorge Gonzalez">Jorge Gonzalez</option><option value="Javiera Sepulveda">Javiera Sepulveda</option><option value="Juan Carlos Acuña">Juan Carlos Acuña</option><option value="Macarena Cantillana">Macarena Cantillana</option><option value="Lorannys Hernandez">Lorannys Hernandez</option><option value="Mauricio Irribarra Lagos">Mauricio Irribarra Lagos</option><option value="Katherina Gonzalez">Katherina Gonzalez</option><option value="Rodrigo Balboa">Rodrigo Balboa</option><option value="Martin Salinas">Martin Salinas</option><option value="Maximiliano Romero">Maximiliano Romero</option><option value="Nelson Sojo">Nelson Sojo</option><option value="Valentina Verdugo">Valentina Verdugo</option><option value="Diego Olea">Diego Olea</option></select>
                         <input id="manualCompany" placeholder="Compañía..">
                     </div>
                     <input id="manualBroker" placeholder="Compañía / Corredor.." style="margin-bottom:6px;">
-                    <button type="button" class="btn-primary" data-admin-only="true" onclick="addManualInspection()">+ Agregar Inspección Manual</button>
+                    <button type="button" class="btn-primary" data-admin-only="true" onclick="addManualInspection()" style="">+ Agregar Inspección Manual</button>
                 </div>
 
                 <div class="panel-card">
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
                         <div>
                             <label style="font-size:10px; font-weight:600; display:block; margin-bottom:3px;">Compañía / Canal</label>
-                            <select id="filterCompany" onchange="applyFilters()">
-                                <option value="ALL_PROP">Todas (60% Fal, 30% HDI, 10% Otr)</option>
-                            </select>
+                            <select id="filterCompany" onchange="applyFilters()"><option value="ALL_PROP">Todas (60% Fal, 30% HDI, 10% Otr)</option><option value="BA">BA</option><option value="fff">fff</option><option value="lol">lol</option><option value="LOL">LOL</option></select>
                         </div>
                         <div>
                             <label style="font-size:10px; font-weight:600; display:block; margin-bottom:3px;">Muestreo sobre Producción</label>
@@ -397,17 +395,15 @@
                     <input id="searchExecInput" placeholder="Buscar ejecutivo..." onkeyup="filterExecutiveListUI()" style="margin-bottom:5px;">
                     <div style="display:flex; gap:5px; margin-bottom:6px;">
                         <input id="newExecutiveInput" placeholder="Nuevo ejecutivo...">
-                        <button type="button" class="btn-primary" data-admin-only="true" style="width:auto; white-space:nowrap;" onclick="addNewExecutiveManually()">+ Agregar</button>
+                        <button type="button" class="btn-primary" data-admin-only="true" style="width: auto; white-space: nowrap;" onclick="addNewExecutiveManually()">+ Agregar</button>
                     </div>
 
                     <div class="exec-dropdown-wrap">
-                        <select id="executivesDropdown" class="exec-select" onchange="handleExecutiveDropdownChange()">
-                            <option value="">Lista desplegable...</option>
-                        </select>
+                        <select id="executivesDropdown" class="exec-select" onchange="handleExecutiveDropdownChange()"><option value="">Lista desplegable...</option><option value="Belén Astudillo Saavedra">✓ Belén Astudillo Saavedra</option><option value="Belen Astudillo">✓ Belen Astudillo</option><option value="Bryan Elcorrobarrutia">✓ Bryan Elcorrobarrutia</option><option value="Deborah Uribe">✓ Deborah Uribe</option><option value="Jorge Benavides">✓ Jorge Benavides</option><option value="Isaias Lobos">✓ Isaias Lobos</option><option value="Genesis Alfaro">✓ Genesis Alfaro</option><option value="Jorge Gonzalez">✓ Jorge Gonzalez</option><option value="Javiera Sepulveda">✓ Javiera Sepulveda</option><option value="Juan Carlos Acuña">✓ Juan Carlos Acuña</option><option value="Macarena Cantillana">✓ Macarena Cantillana</option><option value="Lorannys Hernandez">✓ Lorannys Hernandez</option><option value="Mauricio Irribarra Lagos">✓ Mauricio Irribarra Lagos</option><option value="Katherina Gonzalez">✓ Katherina Gonzalez</option><option value="Rodrigo Balboa">✓ Rodrigo Balboa</option><option value="Martin Salinas">✓ Martin Salinas</option><option value="Maximiliano Romero">✓ Maximiliano Romero</option><option value="Nelson Sojo">✓ Nelson Sojo</option><option value="Valentina Verdugo">✓ Valentina Verdugo</option><option value="Diego Olea">✓ Diego Olea</option></select>
                         <div style="display:flex; gap:4px;">
                             <button type="button" class="btn-sec" style="flex:1;" onclick="toggleSelectedDropdownExec(true)">Incluir</button>
                             <button type="button" class="btn-sec" style="flex:1;" onclick="toggleSelectedDropdownExec(false)">Quitar</button>
-                            <button type="button" class="btn-danger" data-admin-only="true" style="padding:2px 6px; font-size:9px;" onclick="removeSelectedDropdownExec()">✕</button>
+                            <button type="button" class="btn-danger" data-admin-only="true" style="padding: 2px 6px; font-size: 9px;" onclick="removeSelectedDropdownExec()">✕</button>
                         </div>
                         <div style="display:flex; flex-direction:column; margin-top:4px;">
                             <div style="font-size:9px; font-weight:700; margin-bottom:3px;">SELECCIÓN ACTIVA:</div>
@@ -424,21 +420,27 @@
                     <button id="tabBtnOperativo" class="tab-btn" onclick="switchTab('operativo')">Operativo (Eficiencia)</button>
                 </div>
 
-                <div id="metricsBarContainer" class="metrics-bar"></div>
+                <div id="metricsBarContainer" class="metrics-bar">
+                <div class="metric-card"><p>Total Muestra</p><h3>0</h3></div>
+                <div class="metric-card"><p>% Aprobación</p><h3>0.0%</h3></div>
+                <div class="metric-card"><p>Inspecciones OK</p><h3>0</h3></div>
+                <div class="metric-card"><p>Con Incidencias</p><h3 style="color:#be123c;">0</h3></div>
+                <div class="metric-card"><p>Efectividad</p><h3 style="color:#059669;">100%</h3></div>
+            </div>
 
                 <div id="viewGlobal" class="tab-view">
                     <div class="charts-grid">
                         <div class="chart-card">
                             <h4>Ventas / Inspecciones a lo largo del tiempo</h4>
-                            <div class="chart-canvas-wrap"><canvas id="liveChartTimeline"></canvas></div>
+                            <div class="chart-canvas-wrap"><canvas id="liveChartTimeline" style="box-sizing: border-box; display: block; height: 138px; width: 417.3px;" width="417" height="138"></canvas></div>
                         </div>
                         <div class="chart-card">
                             <h4>Distribución por canal</h4>
-                            <div class="chart-canvas-wrap"><canvas id="liveChartCompany"></canvas></div>
+                            <div class="chart-canvas-wrap"><canvas id="liveChartCompany" style="box-sizing: border-box; display: block; height: 138px; width: 417.3px;" width="417" height="138"></canvas></div>
                         </div>
                         <div class="chart-card">
                             <h4>Clase de vehículo</h4>
-                            <div class="chart-canvas-wrap"><canvas id="liveChartVehicleClass"></canvas></div>
+                            <div class="chart-canvas-wrap"><canvas id="liveChartVehicleClass" style="box-sizing: border-box; display: block; height: 138px; width: 417.3px;" width="417" height="138"></canvas></div>
                         </div>
                     </div>
                 </div>
@@ -481,8 +483,8 @@
             <div class="table-card">
                 <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
                     <input id="searchInput" placeholder="Buscar por N° inspección, patente o ejecutivo..." onkeyup="applyFilters()" style="max-width:320px;">
-                    <button type="button" class="btn-danger" data-admin-only="true" onclick="deleteSelectedRow()">Eliminar fila</button>
-                    <button type="button" class="btn-sec" data-admin-only="true" onclick="document.getElementById('importJsonInput').click()">Importar JSON</button>
+                    <button type="button" class="btn-danger" data-admin-only="true" onclick="deleteSelectedRow()" style="">Eliminar fila</button>
+                    <button type="button" class="btn-sec" data-admin-only="true" onclick="document.getElementById('importJsonInput').click()" style="">Importar JSON</button>
                     <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importDataJSON(event)">
                     <button type="button" class="btn-sec" onclick="createDesktopShortcutScript()">Acceso directo</button>
                 </div>
@@ -517,9 +519,9 @@
                 <button type="button" onclick="closeChangePasswordModal()" class="btn-close">✕</button>
             </div>
             <form onsubmit="handlePasswordChange(event)">
-                <div class="form-group"><label>RUT</label><input id="changeRut" required></div>
-                <div class="form-group"><label>Clave actual</label><input id="changeCurrentPass" type="password" required></div>
-                <div class="form-group"><label>Clave nueva</label><input id="changeNewPass" type="password" required></div>
+                <div class="form-group"><label>RUT</label><input id="changeRut" required=""></div>
+                <div class="form-group"><label>Clave actual</label><input id="changeCurrentPass" type="password" required=""></div>
+                <div class="form-group"><label>Clave nueva</label><input id="changeNewPass" type="password" required=""></div>
                 <button type="submit" class="btn-primary">Guardar clave</button>
             </form>
         </div>
@@ -711,7 +713,7 @@
             <div id="damagesMainContainer" class="hidden" style="background:#fef2f2; border:1px solid #fecdd3; padding:12px; border-radius:8px; margin-bottom:12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                     <span style="font-size:10px; font-weight:bold; color:#be123c; text-transform:uppercase;">Detalle Avanzado / Hallazgos Críticos</span>
-                    <button type="button" onclick="addDamageRow()" class="btn-sec" data-admin-only="true" style="background:#ffffff; color:#2563eb; border-color:#2563eb; font-weight:bold; padding:3px 8px; font-size:10px;">+ Agregar daño</button>
+                    <button type="button" onclick="addDamageRow()" class="btn-sec" data-admin-only="true" style="background: rgb(255, 255, 255); color: rgb(37, 99, 235); border-color: rgb(37, 99, 235); font-weight: bold; padding: 3px 8px; font-size: 10px;">+ Agregar daño</button>
                 </div>
                 <div id="leftDamagesBox" style="background:transparent; border:none; padding:0;">
                     <div id="damagesRowsContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
@@ -746,7 +748,7 @@
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                     <label>Ejecutivo / Inspector Asignado</label>
-                    <select id="modalExecutiveSelect"></select>
+                    <select id="modalExecutiveSelect"><option value="Belén Astudillo Saavedra">Belén Astudillo Saavedra</option><option value="Belen Astudillo">Belen Astudillo</option><option value="Bryan Elcorrobarrutia">Bryan Elcorrobarrutia</option><option value="Deborah Uribe">Deborah Uribe</option><option value="Jorge Benavides">Jorge Benavides</option><option value="Isaias Lobos">Isaias Lobos</option><option value="Genesis Alfaro">Genesis Alfaro</option><option value="Jorge Gonzalez">Jorge Gonzalez</option><option value="Javiera Sepulveda">Javiera Sepulveda</option><option value="Juan Carlos Acuña">Juan Carlos Acuña</option><option value="Macarena Cantillana">Macarena Cantillana</option><option value="Lorannys Hernandez">Lorannys Hernandez</option><option value="Mauricio Irribarra Lagos">Mauricio Irribarra Lagos</option><option value="Katherina Gonzalez">Katherina Gonzalez</option><option value="Rodrigo Balboa">Rodrigo Balboa</option><option value="Martin Salinas">Martin Salinas</option><option value="Maximiliano Romero">Maximiliano Romero</option><option value="Nelson Sojo">Nelson Sojo</option><option value="Valentina Verdugo">Valentina Verdugo</option><option value="Diego Olea">Diego Olea</option></select>
                 </div>
             </div>
             <div class="form-group" style="margin-top:10px; margin-bottom:0;">
@@ -759,7 +761,7 @@
                     <button type="button" onclick="navigateModal(-1)" class="btn-sec">Anterior</button>
                     <button type="button" onclick="navigateModal(1)" class="btn-sec">Siguiente</button>
                 </div>
-                <button type="button" onclick="saveModalChanges()" class="btn-primary" data-admin-only="true" style="width:auto;">Finalizar Evaluación</button>
+                <button type="button" onclick="saveModalChanges()" class="btn-primary" data-admin-only="true" style="width: auto;">Finalizar Evaluación</button>
             </div>
         </div>
     </div>
@@ -1809,4 +1811,5 @@
     console.error("Error conectando con Firestore:", err);
   }
 </script>
+
 </body></html>
